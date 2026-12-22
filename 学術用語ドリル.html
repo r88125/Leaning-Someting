@@ -1,0 +1,364 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>学術用語ドリル</title>
+<meta name="claude:search" content="CSVで自分の用語リストを読み込んで解く4択クイズ。出題方向、出題数、回答時間を選び、間違えた用語を復習できる。単語帳・フラッシュカードに似た学習アプリ。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: 一列のカード。タブ → 出題方向 → スタート → 詳細設定 → データ */
+:root{--bg:#f5f5f5;--card:#fff;--fg:#1f1f1f;--sub:#666;--line:#ddd;--soft:#ececec;--accent:#333;--tint:#e8e8e8;--on:#fff;--ok:#222;--okbg:#e0e0e0;--ng:#555;--ngbg:transparent;
+--font:"Noto Sans JP",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141414;--card:#1e1e1e;--fg:#ececec;--sub:#a3a3a3;--line:#383838;--soft:#2a2a2a;--accent:#e0e0e0;--tint:#303030;--on:#161616;--ok:#f0f0f0;--okbg:#3a3a3a;--ng:#bbb;--ngbg:transparent;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141414;--card:#1e1e1e;--fg:#ececec;--sub:#a3a3a3;--line:#383838;--soft:#2a2a2a;--accent:#e0e0e0;--tint:#303030;--on:#161616;--ok:#f0f0f0;--okbg:#3a3a3a;--ng:#bbb;--ngbg:transparent;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:520px;margin:0 auto;padding-block:16px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font:700 22px var(--font);text-align:center;margin:0;color:var(--accent)}
+h2{font-size:14px;margin:0 0 8px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 14px}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{cursor:default;opacity:.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.seg{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px}
+.seg button{flex:1;border:0;background:none;color:var(--sub);font-weight:700;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.badge{background:var(--ng);color:var(--card);border-radius:99px;font-size:11px;padding:0 7px;margin-left:4px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700;font-size:18px;padding:14px;width:100%}
+summary{cursor:pointer;font-weight:700}
+.group{margin-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button[aria-pressed=true]{border-color:var(--accent);background:var(--tint);color:var(--accent);font-weight:700}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left}
+.switch small{display:block;color:var(--sub)}
+.switch b{flex:none;font-size:12px;border:1px solid;border-radius:99px;padding:2px 12px}
+.switch[aria-pressed=true]{border-color:var(--accent);background:var(--tint)}
+.note{color:var(--sub);font-size:13px;margin:8px 0}
+textarea,input[type=number]{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px}
+textarea{width:100%;min-height:110px}
+input[type=number]{width:6em}
+input[type=file]{max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar{height:6px;background:var(--soft);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.q{font:700 24px/1.6 var(--font);text-align:center;overflow-wrap:anywhere;white-space:pre-wrap}
+.q.long{font-size:17px;text-align:left}
+.choice{width:100%;text-align:left;overflow-wrap:anywhere}
+.choice.ok{border-color:var(--ok);background:var(--okbg);opacity:1}
+.choice.ok::before{content:"○ ";font-weight:700}.choice.ng::before{content:"× ";font-weight:700}
+.choice.ng{border-style:dashed;border-color:var(--ng);background:var(--ngbg);opacity:1}
+.stack{display:flex;flex-direction:column;gap:10px}
+.score{font:700 48px var(--font);text-align:center;font-variant-numeric:tabular-nums}
+figure{margin:0}blockquote{margin:0 0 4px;padding:10px 14px;background:var(--soft);border-radius:10px;font-family:var(--font);white-space:pre-wrap;overflow-wrap:anywhere}figcaption{color:var(--sub);font-size:13px;overflow-wrap:anywhere}
+input[type=text],input[type=search],select,.form input[type=number]{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;width:100%;min-width:0}
+.form label{display:block;font-size:13px;font-weight:700}.form textarea{min-height:80px;font-weight:400}
+.term h3{font:700 19px var(--font);margin:0;overflow-wrap:anywhere}.term p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.suggest{max-height:120px;overflow-y:auto;padding:3px}.suggest:empty{display:none}.suggest button{padding:3px 12px;font-size:13px}
+.miss{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<main id="app"></main>
+<script>
+const SAMPLE=[["母集団","調査の対象となる集団全体","統計学"],["標本","母集団から抜き出した一部の要素の集まり","統計学"],["中央値","データを大きさの順に並べたとき中央に位置する値","統計学"],["分散","各データと平均との差の2乗を平均した値","統計学"],["標準偏差","分散の正の平方根","統計学"],["相関係数","2つの変数の直線的な関係の強さを-1から1で表す指標","統計学"],["帰納","個々の事例から一般的な法則を導く推論","論理学"],["演繹","一般的な前提から個別の結論を導く推論","論理学"]].map(a=>({t:a[0],d:a[1],c:a[2]}));
+const load=(k,v)=>{try{return JSON.parse(localStorage.getItem("gd-"+k))??v}catch{return v}};
+let saveFailed=false;
+const save=(k,v)=>{try{localStorage.setItem("gd-"+k,JSON.stringify(v))}catch{saveFailed=true}};
+let terms=null, db=null, ready=false, screen="home", dbNote="", stats=load("stats",{}), me=load("me",{th:0,n:0});
+const DAY=864e5, GAPS=[1,3,7,14,30,60]; // 復習の間隔（日）
+for(const s of Object.values(stats))if(s.miss&&s.box===undefined){s.box=0;s.due=0}
+// 簡易IRT（1母数ロジスティック＋当て推量）。能力 th と難易度 b を回答ごとに更新する
+const logistic=v=>1/(1+Math.exp(-v));
+const diff=x=>stats[key(x)]?.b??(x.l?x.l-3:0);
+function record(x,good,choices){
+  const now=Date.now(),s=stats[key(x)]||{},g=1/choices,b=diff(x);
+  const err=(good?1:0)-(g+(1-g)*logistic(me.th-b));
+  me.th+=Math.max(.15,.8/(1+me.n*.05))*err;me.n++;
+  s.n=(s.n||0)+1;s.b=b-Math.max(.1,.6/s.n)*err;s.last=now;
+  if(!good){s.box=0;s.due=now}
+  else if(s.box!==undefined&&s.due<=now){
+    if(s.box<GAPS.length){s.due=now+GAPS[s.box]*DAY;s.box++}else{delete s.box;delete s.due}
+  }
+  stats[key(x)]=s;save("stats",stats);save("me",me);
+}
+const S=Object.assign({mode:"rec",dir:"td",count:10,time:15,mask:true,speak:false,auto:false,cats:[],from:"",to:""},load("set",{}));
+let quiz=null,timer=null,msg="",open={set:false,data:false,about:false};
+let editing=null,query="",cat="",shown=50,busy=false;
+const app=document.getElementById("app");
+const render=(...k)=>app.replaceChildren(...k.filter(Boolean));
+const data=()=>terms||SAMPLE;
+const key=x=>x.t+"\u0001"+x.d;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const h=(tag,p={},...kids)=>{const e=document.createElement(tag);for(const k in p){if(k.startsWith("on"))e[k]=p[k];else if(p[k]!==undefined)e.setAttribute(k,p[k])}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e};
+const set=(k,v)=>{S[k]=v;save("set",S);home()};
+const review=()=>data().filter(x=>stats[key(x)]?.due<=Date.now()).sort((a,b)=>stats[key(a)].due-stats[key(b)].due);
+const listed=()=>data().filter(x=>stats[key(x)]?.box!==undefined);
+function pool(){
+  if(S.mode==="rev")return review();
+  if(S.mode!=="range")return data();
+  const a=(+S.from||1)-1,b=+S.to||data().length;
+  return data().slice(Math.max(0,a),Math.max(0,b)).filter(x=>!S.cats.length||S.cats.includes(x.c));
+}
+const nav=v=>h("div",{class:"seg"},[["home","クイズ"],["terms","用語一覧"]].map(([k,l])=>chip(l,v===k,()=>{location.hash=k;go(k)})));
+function go(v){editing=null;msg="";v==="terms"?termsPage():home();scrollTo(0,0)}
+function start(list){
+  let q=list||shuffle(pool().slice());
+  // おすすめ: 正答率がおよそ7割になる難易度を優先し、直前に正解した用語は後回し
+  if(!list&&S.mode==="rec"){
+    const rank=new Map(q.map(x=>{const t=stats[key(x)],recent=t&&t.box===undefined&&Date.now()-t.last<6e5;return[x,Math.abs(diff(x)-(me.th-.4))+Math.random()*.5+(recent?3:0)]}));
+    q.sort((a,b)=>rank.get(a)-rank.get(b));
+  }
+  if(!list&&S.count)q=q.slice(0,S.count);
+  if(!q.length)return;
+  screen="quiz";quiz={q:shuffle(q.slice()),i:0,ok:0,miss:[]};ask();
+}
+const ans=x=>S.dir==="td"?x.d:x.t;
+const prompt_=x=>S.dir==="td"?x.t:(S.mask?x.d.split(x.t).join("〇〇"):x.d);
+function say(x){
+  if(!window.speechSynthesis)return;
+  const text=S.dir==="td"?x.t:prompt_(x);
+  const u=new SpeechSynthesisUtterance(text);u.lang=/^[\x00-\x7f]+$/.test(text)?"en-US":"ja-JP";
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function stop(){clearInterval(timer);window.speechSynthesis?.cancel()}
+const extra=x=>[
+  x.p?h("div",{class:"note"},"関連人物："+x.p):null,
+  x.qt?h("figure",{},h("blockquote",{},x.qt),x.src?h("figcaption",{},"引用元："+x.src):null):x.src?h("div",{class:"note"},"引用元："+x.src):null];
+function ask(){
+  stop();
+  const x=quiz.q[quiz.i],right=ans(x);
+  const others=f=>shuffle([...new Set(data().filter(f).map(ans))].filter(v=>v!==right));
+  const wrong=[...new Set([...others(y=>y.c===x.c),...others(y=>true)])].slice(0,3);
+  const bar=h("i",{style:"width:100%"}),after=h("div",{class:"stack","aria-live":"polite"});
+  let done=false;
+  const btns=shuffle([right,...wrong]).map(v=>h("button",{class:"choice",onclick:()=>answer(v)},v));
+  function answer(v){
+    if(done)return;done=true;clearInterval(timer);
+    const good=v===right;
+    if(good)quiz.ok++;else quiz.miss.push(x);
+    record(x,good,btns.length);
+    btns.forEach(b=>{b.disabled=true;if(b.textContent===right)b.classList.add("ok");else if(b.textContent===v)b.classList.add("ng")});
+    const next=()=>{if(!quiz||quiz.i>=quiz.q.length||quiz.q[quiz.i]!==x||!after.isConnected)return;quiz.i++;quiz.i<quiz.q.length?ask():result()};
+    const nb=h("button",{class:"primary",onclick:next},quiz.i+1<quiz.q.length?"次の問題へ":"結果を見る");
+    after.append(h("strong",{},good?"正解":v===null?"時間切れ":"不正解"),h("div",{},h("strong",{},x.t),"： "+x.d),...extra(x).filter(Boolean),nb);
+    if(good&&S.auto)setTimeout(next,900);else nb.focus();
+  }
+  const q=prompt_(x);
+  render(
+    h("div",{class:"row",style:"justify-content:space-between"},h("button",{onclick:()=>{stop();quiz=null;home()}},"中断"),h("span",{},`${quiz.i+1} / ${quiz.q.length}　正解 ${quiz.ok}`),h("button",{"aria-label":"読み上げ",onclick:()=>say(x)},"🔊")),
+    h("div",{class:"bar",style:S.time?"":"visibility:hidden"},bar),
+    h("div",{class:"card"},h("div",{class:q.length>24?"q long":"q"},q)),
+    h("div",{class:"stack"},btns),after);
+  if(S.time){const end=Date.now()+S.time*1000;timer=setInterval(()=>{const r=end-Date.now();bar.style.width=Math.max(0,r/S.time/10)+"%";if(r<=0)answer(null)},100)}
+  if(S.speak)say(x);
+}
+function result(){
+  stop();const {q,ok,miss}=quiz;quiz=null;screen="result";
+  render(h("h1",{},"結果"),
+    h("div",{class:"card"},h("div",{class:"score"},`${ok} / ${q.length}`),h("div",{class:"note",style:"text-align:center"},`正答率 ${Math.round(ok/q.length*100)}%`)),
+    miss.length?h("div",{class:"card"},h("h2",{},"間違えた用語"),miss.map(x=>h("div",{class:"miss"},h("strong",{},x.t),h("div",{},x.d),extra(x)))):null,
+    miss.length?h("button",{class:"primary",onclick:()=>start(miss)},"間違えた問題をもう一度"):null,
+    h("button",{onclick:home},"最初に戻る"));
+  scrollTo(0,0);
+}
+function parse(s){
+  s=s.replace(/^\uFEFF/,"");
+  const sep=s.split("\n")[0].includes("\t")?"\t":",";
+  const rows=[];let row=[],c="",quoted=false;
+  for(let i=0;i<s.length;i++){const ch=s[i];
+    if(quoted){if(ch==='"'){if(s[i+1]==='"'){c+='"';i++}else quoted=false}else c+=ch}
+    else if(ch==='"'&&!c)quoted=true;
+    else if(ch===sep){row.push(c);c=""}
+    else if(ch==="\n"){row.push(c);rows.push(row);row=[];c=""}
+    else if(ch!=="\r")c+=ch;
+  }
+  row.push(c);rows.push(row);
+  const cols=["用語","説明","分野","関連人物","引用","引用元","難易度"];
+  const head=rows[0].map(v=>v.trim());
+  let at=cols.map((_,i)=>i);
+  if(head.includes("用語")&&head.includes("説明")){at=cols.map(n=>head.indexOf(n));rows.shift()}
+  return rows.map(r=>{const [t,d,c,p,qt,src,l]=at.map(i=>(r[i]||"").trim());
+    return {t,d,c,p,qt,src,l:Math.min(5,Math.max(0,+l.normalize("NFKC")||0))}}).filter(x=>x.t&&x.d);
+}
+const newId=()=>"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const body=x=>({t:x.t,d:x.d,c:x.c||"",p:x.p||"",qt:x.qt||"",src:x.src||"",l:x.l||0,o:x.o||0});
+const writeError=e=>e?.code==="invalid_argument"||e?.code==="not_granted"?"保存できませんでした。編集する権限がないか、入力が長すぎます。":e?.code==="quota_exceeded"?"保存容量がいっぱいです。用語を減らしてください。":"保存できませんでした。少し待ってからもう一度お試しください。";
+async function retry(fn){
+  for(let i=0;;i++)try{return await fn()}catch(e){
+    if(i>=4||!["resource_exhausted","unavailable"].includes(e?.code))throw e;
+    await new Promise(r=>setTimeout(r,800*2**i));
+  }
+}
+// puts: 追加・更新する用語 / dels: 削除するid
+async function commit(puts,dels){
+  if(!db){
+    const m=new Map(data().filter(()=>terms).map(x=>[x.id,x]));
+    puts.forEach(x=>m.set(x.id,x));dels.forEach(id=>m.delete(id));
+    const list=[...m.values()].sort((a,b)=>a.o-b.o);
+    saveFailed=false;terms=list.length?list:null;save("terms",terms);
+    if(saveFailed)throw{code:"unavailable"};
+    return;
+  }
+  const jobs=[...puts.map(x=>()=>db.collection("terms").doc(x.id).set(body(x))),...dels.map(id=>()=>db.collection("terms").doc(id).delete())];
+  let done=0,failed=null;
+  const worker=async()=>{while(jobs.length&&!failed){const j=jobs.shift();try{await retry(j)}catch(e){failed=e}
+    const el=document.getElementById("status");if(el&&puts.length+dels.length>5)el.textContent=`保存中… ${++done} / ${puts.length+dels.length}`}};
+  await Promise.all([worker(),worker(),worker()]);
+  if(failed)throw failed;
+}
+async function importText(text,add){
+  const n=[...new Map(parse(text).map(x=>[key(x),x])).values()];
+  if(!n.length){msg="読み込めませんでした。1行に「用語,説明」の順で入れてください。";open.data=true;return termsPage()}
+  const old=terms||[],byKey=new Map(old.map(x=>[key(x),x]));
+  let o=add?Math.max(0,...old.map(x=>x.o||0)):0;
+  const puts=n.map(x=>{const prev=byKey.get(key(x));return{...x,id:prev?.id||newId(),o:add&&prev?prev.o:++o}});
+  const keep=new Set(puts.map(x=>x.id)),dels=add?[]:old.filter(x=>!keep.has(x.id)).map(x=>x.id);
+  busy=true;
+  try{await commit(puts,dels);msg=`${n.length}語を読み込みました。`;S.cats=[];S.from=S.to=""}
+  catch(e){msg=writeError(e)+" 一部だけ保存された可能性があります。一覧を確認してください。"}
+  busy=false;open.data=true;editing=null;termsPage();
+}
+function toCSV(){
+  const q=v=>{v=String(v??"");return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return [["用語","説明","分野","関連人物","引用","引用元","難易度"],...(terms||[]).map(x=>[x.t,x.d,x.c,x.p,x.qt,x.src,x.l||""])].map(r=>r.map(q).join(",")).join("\n");
+}
+async function readFile(f){
+  const buf=await f.arrayBuffer();
+  try{return new TextDecoder("utf-8",{fatal:true}).decode(buf)}catch{return new TextDecoder("shift_jis").decode(buf)}
+}
+const chip=(label,on,fn)=>h("button",{"aria-pressed":String(on),onclick:fn},label);
+const chips=(k,list)=>h("div",{class:"chips"},list.map(([v,l])=>chip(l,S[k]===v,()=>set(k,v))));
+const toggle=(k,title,note)=>h("button",{class:"switch","aria-pressed":String(S[k]),onclick:()=>set(k,!S[k])},h("span",{},title,h("small",{},note)),h("b",{},S[k]?"オン":"オフ"));
+const fold=(k,title,...kids)=>{const d=h("details",{class:"card"},h("summary",{},title),...kids);d.open=open[k];d.ontoggle=()=>open[k]=d.open;return d};
+function home(){
+  screen="home";
+  const y=scrollY,rv=review().length,n=pool().length,cats=[...new Set(data().map(x=>x.c).filter(Boolean))];
+  if(ready)S.cats=S.cats.filter(c=>cats.includes(c));
+  const num=k=>h("input",{type:"number",id:k,min:"1",value:S[k],placeholder:k==="from"?"1":String(data().length),onchange:e=>set(k,e.target.value)});
+  render(
+    h("h1",{},"学術用語ドリル"),
+    nav("home"),
+    !ready?h("div",{class:"note",role:"status"},dbNote||"用語データを読み込んでいます…"):h("div",{class:"note",style:"text-align:center"},`単語数　${data().length}`),
+    rv>=5&&S.mode!=="rev"?h("button",{class:"switch","aria-pressed":"true",onclick:()=>set("mode","rev")},`復習の時期が来た用語が${rv}語あります`,h("b",{},"復習する")):null,
+    h("div",{class:"seg"},[["rec","おすすめ"],["range","範囲指定"],["rev","復習"]].map(([v,l])=>h("button",{"aria-pressed":String(S.mode===v),onclick:()=>set("mode",v)},l,v==="rev"&&rv?h("span",{class:"badge"},rv>999?"999+":String(rv)):null))),
+    S.mode==="range"?h("div",{class:"card"},
+      cats.length?[h("h2",{},"分野（未選択ならすべて）"),h("div",{class:"chips"},cats.map(c=>chip(c,S.cats.includes(c),()=>set("cats",S.cats.includes(c)?S.cats.filter(v=>v!==c):[...S.cats,c]))))]:null,
+      h("h2",{style:"margin-top:12px"},"番号（読み込んだ順）"),h("div",{class:"row"},num("from"),"〜",num("to"))):null,
+    h("div",{class:"card"},h("h2",{},"出題方向"),h("div",{class:"seg"},[["td","用語 → 説明"],["dt","説明 → 用語"]].map(([v,l])=>chip(l,S.dir===v,()=>set("dir",v))))),
+    h("button",{class:"primary",onclick:()=>start(),...(n&&ready?{}:{disabled:""})},n?"スタート！":S.mode==="rev"?"いま復習する用語はありません":"該当する用語がありません"),
+    S.mode==="rev"?h("div",{class:"note"},`復習リスト ${listed().length}語（今日の対象 ${rv}語）。正解するたびに、次の出題が1日、3日、7日、14日、30日、60日後へ延びます。`):null,
+    fold("set","詳細設定",
+      h("div",{class:"group"},h("h2",{},"出題数"),chips("count",[[10,"10問"],[20,"20問"],[30,"30問"],[50,"50問"],[0,"制限無し"]])),
+      h("div",{class:"group"},h("h2",{},"回答時間"),chips("time",[[5,"5秒"],[10,"10秒"],[15,"15秒"],[20,"20秒"],[30,"30秒"],[0,"無制限"]])),
+      h("div",{class:"group"},h("h2",{},"ヒント除外"),toggle("mask","説明文の中の用語を伏せる","「説明 → 用語」で答えが見えないようにします")),
+      h("div",{class:"group"},h("h2",{},"自動読み上げ"),toggle("speak","問題を自動で読み上げる","オフでも🔊ボタンで再生できます")),
+      h("div",{class:"group"},h("h2",{},"正解時の自動遷移"),toggle("auto","正解後に自動で次の問題へ","オフなら「次の問題へ」を押します"))),
+    fold("about","出題のしくみ",
+      h("p",{class:"note"},"「おすすめ」は項目応答理論（IRT）を簡略化した方法で、回答のたびに実力と各用語の難易度を推定し、正答率がおよそ7割になりそうな用語を優先します。推定にはこの端末での回答だけを使うため、回答が少ないうちは精度が低めです。"),
+      h("p",{class:"note"},"間違えた用語は復習リストに入り、忘却曲線を参考にした間隔で再び出題対象になります。通知は送らず、このページを開いたときにお知らせします。")),
+  );
+  scrollTo(0,y);
+}
+function suggest(input,prop,multi){
+  const split=v=>multi?v.split(/[、,，]/):[v];
+  const all=[...new Set((terms||[]).flatMap(t=>split(t[prop]||"")).map(v=>v.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));
+  const box=h("div",{class:"chips suggest",role:"group","aria-label":"登録済みの候補"});
+  const update=()=>{
+    const parts=split(input.value).map(v=>v.trim()),last=parts[parts.length-1];
+    // 末尾が入力途中なら絞り込みに使い、登録済みの語なら選択済みとして残す
+    const typed=all.includes(last)?"":last.toLowerCase();
+    const chosen=parts.filter((v,i)=>v&&(i<parts.length-1||!typed));
+    box.replaceChildren(...all.filter(v=>v.toLowerCase().includes(typed)).map(v=>{const on=chosen.includes(v);
+      return h("button",{type:"button","aria-pressed":String(on),onclick:()=>{
+        input.value=!multi?v:(on?chosen.filter(c=>c!==v):[...chosen,v]).join("、");update()}},v)}));
+  };
+  input.addEventListener("input",update);update();
+  return box;
+}
+function termForm(x){
+  const f={},field=(k,label,type)=>{
+    const id="f-"+k;f[k]=type==="area"?h("textarea",{id}):h("input",{id,type:type||"text",...(type==="number"?{min:"1",max:"5"}:{})});
+    f[k].value=x[k]||"";return h("label",{for:id},label,f[k])};
+  const err=h("div",{class:"note",role:"status",id:"status"});
+  const saveBtn=h("button",{class:"primary",type:"submit"},"保存する");
+  return h("form",{class:"card form stack",onsubmit:async e=>{
+      e.preventDefault();
+      const v=k=>f[k].value.trim();
+      const n={id:x.id||newId(),o:x.o||Math.max(0,...(terms||[]).map(t=>t.o||0))+1,t:v("t"),d:v("d"),c:v("c"),p:v("p"),qt:v("qt"),src:v("src"),l:Math.min(5,Math.max(0,Math.round(+v("l"))||0))};
+      if(!n.t||!n.d){err.textContent="用語と説明を入力してください。";return}
+      saveBtn.disabled=true;err.textContent="保存中…";
+      try{
+        await commit([n],[]);
+        if(x.id&&stats[key(x)]&&key(x)!==key(n)){stats[key(n)]=stats[key(x)];delete stats[key(x)];save("stats",stats)}
+        editing=null;msg="保存しました。";termsPage();
+      }catch(er){saveBtn.disabled=false;err.textContent=writeError(er)}
+    }},
+    h("h2",{},x.id?"用語を編集":"用語を追加"),
+    field("t","用語（必須）"),field("d","説明（必須）","area"),field("c","分野"),suggest(f.c,"c"),field("p","関連人物（複数は「、」で区切る）"),suggest(f.p,"p",true),field("qt","引用","area"),field("src","引用元"),field("l","難易度（1〜5）","number"),
+    saveBtn,h("button",{type:"button",onclick:()=>{editing=null;termsPage()}},"キャンセル"),err);
+}
+function termCard(x){
+  if(editing===x.id)return termForm(x);
+  return h("article",{class:"card term"},
+    h("h3",{},x.t),h("div",{class:"note"},[x.c,x.l?"難易度 "+x.l:""].filter(Boolean).join("　")),
+    h("p",{},x.d),extra(x),
+    terms?h("div",{class:"row",style:"margin-top:8px"},
+      h("button",{onclick:()=>{editing=x.id;msg="";termsPage()}},"編集"),
+      h("button",{onclick:async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="もう一度押すと削除";return}
+        b.disabled=true;try{await commit([],[x.id]);msg="削除しました。"}catch(er){msg=writeError(er)}termsPage()}},"削除")):null);
+}
+function fillList(box){
+  const q=query.toLowerCase();
+  const hit=data().filter(x=>(!cat||x.c===cat)&&(!q||[x.t,x.d,x.c,x.p,x.qt,x.src].join("\n").toLowerCase().includes(q)));
+  box.replaceChildren(...[h("div",{class:"note"},`${hit.length}語${terms?"":"（見本。用語を追加すると消えます）"}`),
+    ...hit.slice(0,shown).map((x,i)=>termCard(terms?x:{...x,id:"sample"+i})),
+    hit.length>shown?h("button",{onclick:()=>{shown+=50;fillList(box)}},"さらに表示"):null].filter(Boolean));
+}
+function termsPage(){
+  screen="terms";
+  const y=scrollY,cats=[...new Set(data().map(x=>x.c).filter(Boolean))];
+  if(!cats.includes(cat))cat="";
+  if(!ready)return render(h("h1",{},"用語一覧"),nav("terms"),h("div",{class:"note",role:"status"},dbNote||"用語データを読み込んでいます…"));
+  const box=h("div",{class:"stack"});
+  const search=h("input",{type:"search",id:"search","aria-label":"検索",placeholder:"用語・説明・人物などを検索",oninput:e=>{query=e.target.value;shown=50;editing=null;fillList(box)}});
+  search.value=query;
+  const select=h("select",{id:"cat","aria-label":"分野",onchange:e=>{cat=e.target.value;shown=50;editing=null;fillList(box)}},h("option",{value:""},"すべての分野"),cats.map(c=>h("option",{value:c},c)));
+  select.value=cat;
+  let pasted;
+  const local=load("terms",null);
+  fillList(box);
+  render(h("h1",{},"用語一覧"),nav("terms"),
+    db&&!terms&&local?.length?h("button",{class:"primary",onclick:async()=>{busy=true;try{await commit(local.map((x,i)=>({...x,id:x.id||newId(),o:x.o||i+1})),[]);msg="保存しました。"}catch(e){msg=writeError(e)}busy=false;termsPage()}},`この端末の${local.length}語をページに保存する`):null,
+    editing==="new"?termForm({}):h("button",{class:"primary",onclick:()=>{editing="new";msg="";termsPage();scrollTo(0,0)}},"＋ 用語を追加"),
+    h("div",{role:"status",id:editing?"list-status":"status"},msg),
+    search,select,box,
+    fold("data","まとめて読み込む・書き出す",
+      h("p",{class:"note"},"CSVまたはタブ区切りで、列は「用語, 説明, 分野, 関連人物, 引用, 引用元, 難易度(1〜5)」の順です。"+(db?"用語はこのページに保存されます。":"用語はこの端末のブラウザ内にだけ保存されます。")),
+      h("div",{class:"stack"},
+        h("label",{},"ファイルを追加で読み込む ",h("input",{type:"file",id:"file",accept:".csv,.tsv,.txt",onchange:async e=>{const f=e.target.files[0];if(f&&!busy)importText(await readFile(f),true)}})),
+        pasted=h("textarea",{id:"paste","aria-label":"貼り付け欄",placeholder:"表計算ソフトからコピーして貼り付け\n用語,説明,分野,関連人物,引用,引用元,難易度"}),
+        h("div",{class:"row"},h("button",{onclick:()=>{if(!busy)importText(pasted.value,true)}},"追加する"),
+          h("button",{onclick:e=>{const b=e.target;if(busy)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="今の用語を消して置き換える";return}importText(pasted.value,false)}},"置き換える"),
+          h("button",{onclick:async e=>{const text=toCSV();try{await navigator.clipboard.writeText(text);e.target.textContent="コピーしました"}catch{pasted.value=text;pasted.select();e.target.textContent="下の欄を選択してコピー"}}},"CSVをコピー"),
+          h("button",{onclick:e=>{const b=e.target;if(b.dataset.sure){stats={};me={th:0,n:0};save("stats",stats);save("me",me);msg="学習記録を消しました。";termsPage()}else{b.dataset.sure=1;b.textContent="もう一度押すと消去"}}},"学習記録を消す")))));
+  scrollTo(0,y);
+}
+// データ更新時の再描画。解答中と編集中は画面を崩さない
+function refresh(){
+  if(screen==="home")home();
+  else if(screen==="terms"&&!editing&&!busy&&!["search","paste"].includes(document.activeElement?.id))termsPage();
+}
+function useLocal(){db=null;terms=load("terms",null);terms?.forEach((x,i)=>{x.id||=newId();x.o||=i+1});ready=true;refresh()}
+addEventListener("hashchange",()=>{const v=location.hash==="#terms"?"terms":"home";if(v!==screen){stop();quiz=null;go(v)}});
+location.hash==="#terms"?termsPage():home();
+(async()=>{
+  const api=await window.claude?.use?.("db");
+  if(!api)return useLocal();
+  db=api;
+  const slow=setTimeout(()=>{if(!ready){dbNote="用語データに接続できません。通信状況を確認してください。";refresh()}},10000);
+  db.collection("terms").onSnapshot(snap=>{
+    if(snap.metadata.fromCache&&snap.empty)return;
+    clearTimeout(slow);ready=true;
+    const list=snap.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.o-b.o);
+    terms=list.length?list:null;refresh();
+  },()=>{clearTimeout(slow);ready=false;dbNote="用語データを読み込めませんでした。ページを開き直してください。";refresh()});
+})();
+</script>
+
+</body></html>
